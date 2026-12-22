@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Google Tag Manager -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N89J2D7K"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <!-- End Google Tag Manager -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moto Tech Showroom | Motosiklet 3D İnceleme ve Teknik Özellikler</title>
+  <meta name="description" content="Ducati, Yamaha, Honda, BMW ve diğer motosikletleri 3D showroomda inceleyin. Motor gücü, tork, ağırlık, hızlanma ve teknik özellikleri karşılaştırın." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#080a0f" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Moto Tech Showroom | 3D Motosiklet İnceleme" />
+  <meta property="og:description" content="Motosikletleri 3D showroomda keşfedin; teknik verileri ve performans özelliklerini karşılaştırın." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://sketchfab.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Full-Bleed Sketchfab 3D Stage (used for Sketchfab-embedded models) -->
+  <div id="sketchfab-stage" class="sketchfab-stage hidden">
+    <iframe
+      id="sketchfab-iframe"
+      title="Sketchfab 3D Model"
+      loading="lazy"
+      referrerpolicy="strict-origin-when-cross-origin"
+      frameborder="0"
+      allowfullscreen
+      mozallowfullscreen="true"
+      webkitallowfullscreen="true"
+      allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
+      xr-spatial-tracking
+      execution-while-out-of-viewport
+      execution-while-not-rendered
+      web-share
+      src=""
+    ></iframe>
+  </div>
+
+  <!-- GLB Loading Pill -->
+  <div id="glb-loading" class="glb-loading hidden">
+    <span class="spin-dot"></span>
+    <span id="glb-loading-text">3D Model yükleniyor...</span>
+  </div>
+
+  <!-- 3D Projected Hotspots Layer -->
+  <div id="hotspots-layer"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="loader-brand">MOTO <span>TECH</span></div>
+      <div class="loader-sub">3D SHOWROOM YÜKLENİYOR</div>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-text">
+        <span class="brand-title">MOTO <strong>TECH</strong></span>
+        <span class="brand-badge">3D SHOWROOM</span>
+      </div>
+    </div>
+
+    <nav id="category-filters" class="category-filters"></nav>
+
+    <div class="topbar-actions">
+      <button id="btn-about" class="icon-btn" type="button">Hakkında</button>
+      <button id="btn-compare" class="icon-btn" title="İki motosikleti karşılaştır">
+        <span>Karşılaştır</span>
+      </button>
+      <button id="btn-fullscreen" class="icon-btn" title="Tam Ekran">⛶</button>
+    </div>
+  </header>
+
+  <!-- Left Hero Info & Paint Selector -->
+  <aside class="hero-card">
+    <div class="hero-meta">
+      <span id="bike-category" class="badge">Super Sport</span>
+      <span id="bike-year" class="year-tag">2024</span>
+      <span id="glb-badge" class="badge badge-glb hidden">ÖZEL GLB</span>
+    </div>
+    <h1 id="bike-title" class="hero-title">Ducati <span>Panigale V4 R</span></h1>
+    <p id="bike-tagline" class="hero-tagline">Pist DNA’sı ile şekillenen İtalyan aerodinamiği</p>
+
+    <div class="hero-quick-stats">
+      <div class="qstat">
+        <span class="qval" id="qs-power">216 HP</span>
+        <span class="qlbl">Güç</span>
+      </div>
+      <div class="qstat">
+        <span class="qval" id="qs-torque">120.9 Nm</span>
+        <span class="qlbl">Tork</span>
+      </div>
+      <div class="qstat">
+        <span class="qval" id="qs-weight">187 kg</span>
+        <span class="qlbl">Ağırlık</span>
+      </div>
+      <div class="qstat">
+        <span class="qval" id="qs-accel">2.9 sn</span>
+        <span class="qlbl">0–100</span>
+      </div>
+    </div>
+
+    <div class="paint-section">
+      <div class="paint-label">FABRİKA RENGİ: <strong id="paint-name">Ducati Kırmızısı</strong></div>
+      <div id="paint-swatches" class="paint-swatches"></div>
+    </div>
+
+    <div class="tire-pill-row">
+      <span class="tire-pill">ÖN: <strong id="qs-ftire">120/70 ZR17</strong></span>
+      <span class="tire-pill">ARKA: <strong id="qs-rtire">200/60 ZR17</strong></span>
+    </div>
+
+  </aside>
+
+  <!-- Hotspot Detail Card (shown when clicking a 3D pin) -->
+  <div id="hotspot-card" class="hotspot-card hidden">
+    <button id="hotspot-close" class="close-x">×</button>
+    <div class="hs-eyebrow">YAKIN İNCELEME</div>
+    <h3 id="hs-title">Parça Başlığı</h3>
+    <p id="hs-detail">Parça açıklaması</p>
+  </div>
+
+  <!-- Right Collapsible Specs Drawer -->
+  <button id="btn-toggle-specs" class="specs-toggle">TEKNİK VERİLER</button>
+  <aside id="specs-panel" class="specs-panel">
+    <div class="specs-header">
+      <div>
+        <div class="specs-eyebrow">FABRİKA TEKNİK FÖYÜ</div>
+        <h2 id="specs-heading">Panigale V4 S</h2>
+      </div>
+      <button id="btn-close-specs" class="close-x">×</button>
+    </div>
+
+    <p id="specs-desc" class="specs-desc"></p>
+
+    <div class="specs-tabs">
+      <button class="stab active" data-tab="engine">Motor</button>
+      <button class="stab" data-tab="chassis">Lastik & Şasi</button>
+      <button class="stab" data-tab="brakes">Fren & Süspansiyon</button>
+    </div>
+
+    <div id="specs-content" class="specs-content"></div>
+    <button id="btn-specs-scroll" class="specs-scroll-cue hidden" type="button" aria-label="Teknik verilerde aşağı kaydır">
+      <span aria-hidden="true">↓</span> Aşağı kaydır
+    </button>
+
+    <div class="live-telemetry">
+      <div class="tel-row">
+        <span>CANLI DEVİR</span>
+        <strong id="tel-rpm">0 RPM</strong>
+      </div>
+      <div class="rpm-bar-track"><div id="tel-rpm-bar" class="rpm-bar-fill"></div></div>
+      <div class="tel-footer">
+        <span>HIZ: <strong id="tel-speed">0 km/sa</strong></span>
+        <span>VİTES: <strong id="tel-gear">N</strong></span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom Interactive Controls + Camera Presets + Bike Garage -->
+  <footer class="bottom-hud">
+    <div class="controls-row">
+      <div class="control-group">
+        <button id="btn-dyno" class="ctrl-btn">Dyno Sürüş</button>
+        <button id="btn-susp" class="ctrl-btn">Süspansiyon</button>
+        <button id="btn-lights" class="ctrl-btn active">Farlar</button>
+        <button id="btn-highbeam" class="ctrl-btn">Uzun Far</button>
+        <button id="btn-hazards" class="ctrl-btn">Dörtlü</button>
+        <button id="btn-xray" class="ctrl-btn">X-Ray</button>
+        <button id="btn-explode" class="ctrl-btn">Parçalara Ayır</button>
+        <button id="btn-hotspots" class="ctrl-btn active">Hotspot</button>
+        <button id="btn-autorotate" class="ctrl-btn active">Otomatik Dön</button>
+      </div>
+
+      <div class="camera-group">
+        <button class="cam-btn active" data-cam="hero">3/4 Hero</button>
+        <button class="cam-btn" data-cam="side">Profil</button>
+        <button class="cam-btn" data-cam="front">Ön</button>
+        <button class="cam-btn" data-cam="rear">Arka</button>
+        <button class="cam-btn" data-cam="cockpit">Kokpit</button>
+        <button class="cam-btn" data-cam="top">Üst</button>
+      </div>
+    </div>
+
+    <div id="bike-carousel" class="bike-carousel"></div>
+  </footer>
+
+  <!-- Comparison Modal -->
+  <div id="compare-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="specs-eyebrow">YAN YANA KIYASLAMA</div>
+          <h2>Motosiklet Karşılaştırma</h2>
+        </div>
+        <button id="compare-close" class="close-x">×</button>
+      </div>
+      <div class="compare-selectors">
+        <select id="cmp-select-a"></select>
+        <span class="vs-badge">VS</span>
+        <select id="cmp-select-b"></select>
+      </div>
+      <div id="compare-body" class="compare-body"></div>
+    </div>
+  </div>
+
+  <!-- About MotoTech -->
+  <div id="about-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="about-heading">
+    <section class="modal-card about-card">
+      <div class="modal-header">
+        <div>
+          <div class="specs-eyebrow">MOTO TECH SHOWROOM</div>
+          <h2 id="about-heading">MotoTech Hakkında</h2>
+        </div>
+        <button id="about-close" class="close-x" type="button" aria-label="Hakkında penceresini kapat">×</button>
+      </div>
+      <p class="about-copy">MotoTech, motosiklet tutkunları için geliştirilmiş etkileşimli bir 3D showroom deneyimidir. Yamaha R1M, Ducati Panigale V4R, BMW S1000RR ve Kawasaki Ninja H2R gibi ikonik modelleri tarayıcınız üzerinden 360° inceleyebilir, teknik detaylarını keşfedebilir ve gerçek egzoz seslerini dinleyebilirsiniz.</p>
+      <p class="about-credit">Proje, HTML5, CSS3 ve Three.js teknolojileri kullanılarak <strong>Cemal Aydemir</strong> tarafından geliştirilmiştir.</p>
+    </section>
+  </div>
+
+  <!-- Hint Toast -->
+  <div id="hint-toast" class="hint-toast">
+    Döndürmek için sürükle • Yakınlaşmak için tekerlek • Dyno sürüşü için <strong>Space</strong>
+  </div>
+
+  <script type="module" src="js/main.js" defer></script>
+</body>
+</html>
